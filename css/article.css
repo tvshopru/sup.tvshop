@@ -53,8 +53,26 @@ body.dark-theme .article-body h3,
     color: var(--accent-color, #2481cc);
     text-decoration: underline;
     text-underline-offset: 3px;
-    word-break: break-all;
+    overflow-wrap: anywhere;
     transition: color 0.15s ease;
+}
+
+.article-body mark,
+.article-body .tg-text-highlight,
+.article-body .cdx-marker {
+    background: rgba(56, 189, 248, 0.2);
+    color: #0369a1;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-weight: 600;
+}
+
+body.dark-theme .article-body mark,
+.dark-theme .article-body mark,
+body.dark-theme .article-body .tg-text-highlight,
+.dark-theme .article-body .tg-text-highlight {
+    background: rgba(56, 189, 248, 0.22);
+    color: #7dd3fc;
 }
 
 .article-body a:hover {
@@ -78,54 +96,102 @@ body.dark-theme .article-body h3,
 }
 
 /* Lists */
-.article-body ul:not(.article-checklist-list) {
-    margin: 0.8em 0 !important;
-    padding-left: 20px !important;
-    list-style: disc !important;
+.article-body ul:not(.article-checklist-list):not([data-type="taskList"]) {
+    margin: 0.85em 0 !important;
+    padding-left: 24px !important;
+    list-style: disc outside !important;
     display: block !important;
 }
 
 .article-body ol {
-    margin: 0.8em 0 !important;
-    padding-left: 20px !important;
-    list-style: decimal !important;
+    margin: 0.85em 0 !important;
+    padding-left: 24px !important;
+    list-style: decimal outside !important;
     display: block !important;
 }
 
-.article-body ul:not(.article-checklist-list) > li,
+.article-body ul:not(.article-checklist-list):not([data-type="taskList"]) > li,
 .article-body ol > li {
     display: list-item !important;
-    margin-bottom: 0.45em !important;
-    line-height: 1.6 !important;
+    margin-bottom: 0.55em !important;
+    line-height: 1.65 !important;
     padding-left: 4px !important;
 }
 
-.article-body ul:not(.article-checklist-list) > li::marker,
+.article-body ul:not(.article-checklist-list):not([data-type="taskList"]) > li > p,
+.article-body ol > li > p {
+    margin: 0 0 0.5em 0 !important;
+}
+
+.article-body ul:not(.article-checklist-list):not([data-type="taskList"]) > li > p:last-child,
+.article-body ol > li > p:last-child {
+    margin-bottom: 0 !important;
+}
+
+.article-body li > figure.article-image-figure {
+    margin: 12px 0 !important;
+}
+
+.article-body ul:not(.article-checklist-list):not([data-type="taskList"]) > li::marker,
 .article-body ol > li::marker {
-    color: inherit !important;
+    color: var(--accent-color, #2481cc) !important;
     font-weight: 700 !important;
 }
 
-/* Checklist */
+/* Checklist (supports both legacy .article-checklist-list and TipTap taskList) */
 .article-body ul.article-checklist-list,
-.article-checklist-list {
+.article-checklist-list,
+.article-body ul[data-type="taskList"] {
     list-style: none !important;
     padding-left: 0 !important;
-    margin: 0.8em 0 !important;
+    margin: 0.9em 0 !important;
 }
 
 .article-body ul.article-checklist-list > li,
-.article-checklist-item {
+.article-checklist-item,
+.article-body ul[data-type="taskList"] > li {
     list-style: none !important;
     display: flex !important;
-    align-items: center !important;
+    align-items: flex-start !important;
     gap: 10px !important;
     margin-bottom: 0.5em !important;
-    line-height: 1.5 !important;
+    line-height: 1.55 !important;
+    padding-left: 0 !important;
 }
 
-.article-body ul.article-checklist-list > li::marker {
+.article-body ul.article-checklist-list > li::marker,
+.article-body ul[data-type="taskList"] > li::marker {
     content: "" !important;
+    display: none !important;
+}
+
+.article-body ul[data-type="taskList"] > li > label {
+    display: inline-flex;
+    align-items: center;
+    margin-top: 3px;
+    flex-shrink: 0;
+    user-select: none;
+}
+
+.article-body ul[data-type="taskList"] > li > label input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    accent-color: var(--accent-color, #2481cc);
+    cursor: pointer;
+}
+
+.article-body ul[data-type="taskList"] > li > div {
+    flex: 1;
+    min-width: 0;
+}
+
+.article-body ul[data-type="taskList"] > li > div > p {
+    margin: 0 !important;
+}
+
+.article-body ul[data-type="taskList"] > li[data-checked="true"] > div {
+    opacity: 0.65;
+    text-decoration: line-through;
 }
 
 .checklist-box {
@@ -234,9 +300,34 @@ body.dark-theme .article-alert-header,
     line-height: 1.6;
 }
 
+.article-alert-body p {
+    margin: 0 0 0.45em 0 !important;
+}
+.article-alert-body p:last-child {
+    margin-bottom: 0 !important;
+}
+
 body.dark-theme .article-alert-body,
 .dark-theme .article-alert-body {
     color: #fde68a;
+}
+
+/* Spoiler / Accordion */
+.article-spoiler-card {
+    background: var(--bg-secondary, #f8fafc);
+    border: 1px solid var(--border-color, #e5e7eb);
+    border-radius: 10px;
+    margin: 16px 0;
+    overflow: hidden;
+}
+.article-spoiler-header {
+    padding: 13px 16px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.article-spoiler-content {
+    padding: 14px 16px;
+    border-top: 1px solid var(--border-color, #e5e7eb);
 }
 
 /* Figures & Images */

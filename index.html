@@ -27,6 +27,8 @@
     
     <link rel="stylesheet" href="./vender/scrollbar/jquery.scrollbar.css">
     <link rel="stylesheet" href="./vender/keypad/style.css">
+    <link rel="stylesheet" href="./css/article.css?v=20261214_01">
+    <script src="./js/article-renderer.js?v=20261214_01"></script>
 
     <style>
         /* Force a premium cybernetic gradient background based on the loading screen */
@@ -1182,16 +1184,16 @@
             margin: 20px 0 10px 0 !important;
             line-height: 1.3 !important;
         }
-        .article-mobile-body a {
+        .article-mobile-body a:not(.article-btn-cta):not(.article-tg-mention) {
             color: var(--mobile-accent) !important;
             text-decoration: underline !important;
-            word-break: break-all !important;
+            overflow-wrap: anywhere !important;
         }
         .article-mobile-body img {
             max-width: 100% !important;
             height: auto !important;
             border-radius: 10px !important;
-            margin: 14px 0 !important;
+            margin: 14px auto !important;
             box-shadow: 0 4px 16px rgba(0,0,0,0.3) !important;
             cursor: zoom-in !important;
             display: block !important;
@@ -1199,11 +1201,11 @@
         .article-mobile-body blockquote {
             border-left: 4px solid var(--mobile-accent) !important;
             margin: 14px 0 !important;
-            padding: 10px 16px !important;
-            background: rgba(0, 229, 255, 0.05) !important;
-            border-radius: 0 8px 8px 0 !important;
+            padding: 12px 16px !important;
+            background: rgba(0, 229, 255, 0.06) !important;
+            border-radius: 0 10px 10px 0 !important;
             color: var(--mobile-text) !important;
-            font-style: italic !important;
+            font-style: normal !important;
         }
         .article-mobile-body pre, .article-mobile-body code {
             font-family: 'Consolas', 'Courier New', monospace !important;
@@ -1213,14 +1215,19 @@
             padding: 2px 6px !important;
             font-size: 0.92em !important;
         }
+        body.light-theme .article-mobile-body pre, body.light-theme .article-mobile-body code {
+            background: #f1f5f9 !important;
+            color: #0369a1 !important;
+        }
         .article-mobile-body pre {
             padding: 12px !important;
             overflow-x: auto !important;
             white-space: pre-wrap !important;
-            word-break: break-all !important;
+            word-break: break-word !important;
         }
-        .article-mobile-body ul, .article-mobile-body ol {
-            margin: 0 0 14px 0 !important;
+        .article-mobile-body ul:not(.article-checklist-list):not([data-type="taskList"]),
+        .article-mobile-body ol {
+            margin: 0.8em 0 !important;
             padding-left: 24px !important;
         }
         .article-mobile-body li {
@@ -1235,7 +1242,18 @@
         }
         .article-mobile-body b, .article-mobile-body strong {
             font-weight: 700 !important;
-            color: var(--mobile-text) !important;
+        }
+        .article-scroll-body.article-body {
+            color: rgba(255, 255, 255, 0.9) !important;
+        }
+        .article-scroll-body.article-body h1,
+        .article-scroll-body.article-body h2,
+        .article-scroll-body.article-body h3,
+        .article-scroll-body.article-body h4 {
+            color: #ffffff !important;
+        }
+        .article-scroll-body.article-body a:not(.article-btn-cta) {
+            color: #38bdf8 !important;
         }
     </style>
 </head>
@@ -1394,22 +1412,71 @@
             return instructions;
         }
 
+        var _qrCallbacks = [];
+        var _qrLoading = false;
         function loadQrLibrary(callback) {
             if (window.QRCode) {
-                callback();
+                if (callback) callback();
                 return;
             }
-            console.log('QRCode', 'Loading library dynamically...');
+            if (callback) _qrCallbacks.push(callback);
+            if (_qrLoading) return;
+            _qrLoading = true;
+            function finishQrLoad() {
+                _qrLoading = false;
+                var q = _qrCallbacks.splice(0, _qrCallbacks.length);
+                q.forEach(function(cb) { try { cb(); } catch (e) {} });
+            }
             var script = document.createElement('script');
             script.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
-            script.onload = function() {
-                console.log('QRCode', 'Library loaded successfully.');
-                callback();
-            };
+            script.onload = finishQrLoad;
             script.onerror = function() {
-                console.error('QRCode', 'Failed to load QR library from CDN.');
+                var fallback = document.createElement('script');
+                fallback.src = 'https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js';
+                fallback.onload = finishQrLoad;
+                fallback.onerror = function() {
+                    _qrLoading = false;
+                    console.error('QRCode', 'Failed to load QR library from CDNs.');
+                };
+                document.head.appendChild(fallback);
             };
             document.head.appendChild(script);
+        }
+
+        function fillQrSlots(rootEl) {
+            if (!rootEl) return;
+            var root = rootEl.jquery ? rootEl[0] : rootEl;
+            if (!root || !root.querySelectorAll) return;
+            var slots = root.querySelectorAll('.js-qr-slot[data-qr]');
+            if (!slots.length) return;
+            loadQrLibrary(function() {
+                slots.forEach(function(slot) {
+                    var data = slot.getAttribute('data-qr') || '';
+                    var sz = parseInt(slot.getAttribute('data-qr-size') || '160', 10) || 160;
+                    if (!data) return;
+                    slot.innerHTML = '';
+                    new QRCode(slot, {
+                        text: data,
+                        width: sz,
+                        height: sz,
+                        colorDark: '#000000',
+                        colorLight: '#ffffff',
+                        correctLevel: QRCode.CorrectLevel.M
+                    });
+                    var img = slot.querySelector('img');
+                    if (img) {
+                        img.style.width = '100%';
+                        img.style.height = '100%';
+                        img.style.objectFit = 'contain';
+                        img.style.display = 'block';
+                    }
+                    var cvs = slot.querySelector('canvas');
+                    if (cvs) {
+                        cvs.style.maxWidth = '100%';
+                        cvs.style.maxHeight = '100%';
+                    }
+                });
+            });
         }
 
         function getRutubeEmbedUrl(url) {
@@ -1725,8 +1792,9 @@
                     var tgContact = config.supportTg || '';
                     var tgLink = tgContact.startsWith('@') ? 'https://t.me/' + tgContact.substring(1) : tgContact;
                     var maxLink = config.supportMax || 'https://max.ru/join/K8fJHylVHjrJMeqV36SWe8wsdHSTUjl3t8iWhAfHFyk';
-                    var tgQrUrl = config.supportQrUrl || ('https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=' + encodeURIComponent(tgLink));
-                    var maxQrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=' + encodeURIComponent(maxLink);
+                    var tgQrHtml = config.supportQrUrl
+                        ? '<img class="support-qr" src="' + escapeHtml(config.supportQrUrl) + '" alt="Telegram QR">'
+                        : '<div class="support-qr js-qr-slot" data-qr="' + escapeHtml(tgLink) + '" data-qr-size="160" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;"></div>';
                     
                     var newsHtml = '';
                     if (config.news && config.news.length) {
@@ -1756,13 +1824,13 @@
                                         '<div class="support-qr-container">' +
                                             '<div class="support-qr-card">' +
                                                 '<div class="support-qr-wrapper">' +
-                                                    '<img class="support-qr" src="' + tgQrUrl + '" alt="Telegram QR">' +
+                                                    tgQrHtml +
                                                 '</div>' +
                                                 '<div class="support-qr-label"><svg viewBox="0 0 24 24" style="width:14px;height:14px;flex-shrink:0;"><circle cx="12" cy="12" r="12" fill="#2AABEE"/><path d="M5.4 11.9l11.7-4.5c.5-.2 1.1.1 1 .7l-2 9.4c-.1.6-.7.8-1.2.5l-3.3-2.4-1.6 1.5c-.2.2-.4.3-.7.3l.2-3.4 6.2-5.6c.3-.2-.1-.4-.4-.2l-7.7 4.9-3.3-1c-.7-.2-.7-.7.1-1z" fill="#fff"/></svg> Telegram</div>' +
                                             '</div>' +
                                             '<div class="support-qr-card">' +
                                                 '<div class="support-qr-wrapper">' +
-                                                    '<img class="support-qr" src="' + maxQrUrl + '" alt="MAX QR">' +
+                                                    '<div class="support-qr js-qr-slot" data-qr="' + escapeHtml(maxLink) + '" data-qr-size="160" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;"></div>' +
                                                 '</div>' +
                                                 '<div class="support-qr-label"><svg viewBox="0 0 24 24" style="width:14px;height:14px;flex-shrink:0;"><rect width="24" height="24" rx="6" fill="#0072ff"/><path d="M12 4C7.58 4 4 7.36 4 11.5c0 2.22 1.02 4.22 2.67 5.62L6 20l3.22-1.35c.87.24 1.8.38 2.78.38 4.42 0 8-3.36 8-7.53S16.42 4 12 4z" fill="#fff"/></svg> MAX</div>' +
                                             '</div>' +
@@ -1796,6 +1864,7 @@
                         '</div>';
 
                     html.html(dashboard_html);
+                    fillQrSlots(html);
 
                     html.find('.selector').on('hover:focus', function () {
                         active_element = $(this);
@@ -1826,8 +1895,8 @@
                 };
 
                 this.showPromoModal = function() {
-                    var promoUrl = 'https://clck.ru/3UPTFy';
-                    var qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=' + encodeURIComponent(promoUrl);
+                    var config = window.portal_config || getDefaultConfig();
+                    var promoUrl = (config.promo && config.promo.link) ? config.promo.link : 'https://clck.ru/3UPTFy';
 
                     var modalHtml = $(
                         '<div class="promo-tv-modal" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(9, 11, 14, 0.96); z-index: 999999; display: flex; align-items: center; justify-content: center; animation: admin-fade-in 0.3s ease-out;">' +
@@ -1840,7 +1909,7 @@
                                     '3. Оплатите подписку и получите настройки для просмотра.' +
                                 '</p>' +
                                 '<div style="background: #fff; padding: 0.8em; border-radius: 0.8em; width: 180px; height: 180px; display: flex; align-items: center; justify-content: center; margin: 0.3em 0;">' +
-                                    '<img src="' + qrUrl + '" style="width: 100%; height: 100%; object-fit: contain;">' +
+                                    '<div class="js-qr-slot" data-qr="' + escapeHtml(promoUrl) + '" data-qr-size="164" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;"></div>' +
                                 '</div>' +
                                 '<button class="modal-close-btn selector admin-pc-btn admin-pc-btn-primary" style="width: 100%; padding: 0.8em; font-size: 1.1em; font-weight: 700; border-radius: 0.5em;">Назад к порталу</button>' +
                             '</div>' +
@@ -1848,6 +1917,7 @@
                     );
 
                     $('body').append(modalHtml);
+                    fillQrSlots(modalHtml);
 
                     var last_active_context = Lampa.Controller.enabled().name;
                     Lampa.Controller.add('promo_modal', {
@@ -2028,21 +2098,19 @@
                     var tgContact = config.supportTg || '@android_tv_shop';
                     var tgLink = tgContact.startsWith('@') ? 'https://t.me/' + tgContact.substring(1) : tgContact;
                     var maxLink = config.supportMax || 'https://max.ru/join/K8fJHylVHjrJMeqV36SWe8wsdHSTUjl3t8iWhAfHFyk';
-                    var tgQrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=' + encodeURIComponent(tgLink);
-                    var maxQrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=' + encodeURIComponent(maxLink);
                     
                     var bannerHtml = $(
                         '<div class="dashboard-card" style="display:flex !important; flex-direction:row !important; align-items:center !important; justify-content:flex-start !important; gap:1.4em; padding:0.6em 1.5em; border-radius:12px; background: rgba(0, 136, 204, 0.04) !important; border: 1px solid rgba(0, 136, 204, 0.2) !important; box-sizing:border-box; margin-top:0.4em; width:100%; flex-shrink:0;">' +
                             '<div style="display:flex; flex-direction:row; gap:0.6em; align-items:center;">' +
                                 '<div style="display:flex; flex-direction:column; align-items:center; gap:2px;">' +
                                     '<div style="background: #fff; padding: 0.3em; border-radius: 0.5em; width: 65px; height: 65px; display: flex; align-items: center; justify-content: center; flex-shrink:0; box-shadow: 0 4px 15px rgba(0,0,0,0.3);">' +
-                                        '<img src="' + tgQrUrl + '" style="width: 100%; height: 100%; object-fit: contain;">' +
+                                        '<div class="js-qr-slot" data-qr="' + escapeHtml(tgLink) + '" data-qr-size="120" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;"></div>' +
                                     '</div>' +
                                     '<span style="font-size:0.7em; font-weight:800; color:#00e5ff;">Telegram</span>' +
                                 '</div>' +
                                 '<div style="display:flex; flex-direction:column; align-items:center; gap:2px;">' +
                                     '<div style="background: #fff; padding: 0.3em; border-radius: 0.5em; width: 65px; height: 65px; display: flex; align-items: center; justify-content: center; flex-shrink:0; box-shadow: 0 4px 15px rgba(0,0,0,0.3);">' +
-                                        '<img src="' + maxQrUrl + '" style="width: 100%; height: 100%; object-fit: contain;">' +
+                                        '<div class="js-qr-slot" data-qr="' + escapeHtml(maxLink) + '" data-qr-size="120" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;"></div>' +
                                     '</div>' +
                                     '<span style="font-size:0.7em; font-weight:800; color:#00e5ff;">MAX</span>' +
                                 '</div>' +
@@ -2058,6 +2126,7 @@
                         '</div>'
                     );
                     container.append(bannerHtml);
+                    fillQrSlots(bannerHtml);
 
                     html.append(container);
 
@@ -2182,12 +2251,11 @@
                     var rightHtml = '';
                     
                     if (isTelegramCta) {
-                        var tgQrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=' + encodeURIComponent(tgLink);
                         rightHtml = 
                             '<div class="instructions-right" style="width: 50%; height: 100%;">' +
                                 '<div class="dashboard-card instructions-image-card" style="height: 100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1.2em; background: rgba(0, 136, 204, 0.05); border: 1px solid rgba(0, 136, 204, 0.2);">' +
                                     '<div style="background: #fff; padding: 0.8em; border-radius: 0.8em; width: 200px; height: 200px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 20px rgba(0,0,0,0.3);">' +
-                                        '<img src="' + tgQrUrl + '" style="width: 100%; height: 100%; object-fit: contain;">' +
+                                        '<div class="js-qr-slot" data-qr="' + escapeHtml(tgLink) + '" data-qr-size="180" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;"></div>' +
                                     '</div>' +
                                     '<div style="color:#00e5ff; font-weight:700; font-size:1.1em; background: rgba(0, 229, 255, 0.1); padding: 0.4em 1em; border-radius: 0.4em;">' + escapeHtml(tgContact) + '</div>' +
                                 '</div>' +
@@ -2245,6 +2313,7 @@
                          rightHtml;
 
                     html.html(step_inner_html);
+                    fillQrSlots(html);
 
                     var _this = this;
 
@@ -2612,7 +2681,6 @@
                     var config = window.portal_config || getDefaultConfig();
                     var tgContact = config.supportTg || '';
                     var tgLink = tgContact.startsWith('@') ? 'https://t.me/' + tgContact.substring(1) : tgContact;
-                    var qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=' + encodeURIComponent(tgLink);
 
                     var modalHtml = $(
                         '<div class="shop-order-modal" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(9, 11, 14, 0.95); z-index: 999999; display: flex; align-items: center; justify-content: center; animation: admin-fade-in 0.3s ease-out;">' +
@@ -2623,7 +2691,7 @@
                                 '<p style="color: rgba(255,255,255,0.7); font-size: 1.1em; line-height: 1.5; margin: 0;">Для заказа напишите в нашу поддержку в Telegram:</p>' +
                                 '<div style="font-size: 1.4em; font-weight: 700; color: #00e5ff; background: rgba(0, 229, 255,0.1); padding: 0.4em 1em; border-radius: 0.4em;">' + escapeHtml(tgContact) + '</div>' +
                                 '<div style="background: #fff; padding: 0.8em; border-radius: 0.8em; width: 180px; height: 180px; display: flex; align-items: center; justify-content: center; margin: 0.5em 0;">' +
-                                    '<img src="' + qrUrl + '" style="width: 100%; height: 100%; object-fit: contain;">' +
+                                    '<div class="js-qr-slot" data-qr="' + escapeHtml(tgLink) + '" data-qr-size="164" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;"></div>' +
                                 '</div>' +
                                 '<button class="modal-close-btn selector admin-pc-btn admin-pc-btn-primary" style="width: 100%; padding: 0.8em; font-size: 1.1em; font-weight: 700; border-radius: 0.5em;">Назад к каталогу</button>' +
                             '</div>' +
@@ -2631,6 +2699,7 @@
                     );
 
                     $('body').append(modalHtml);
+                    fillQrSlots(modalHtml);
 
                     // Add modal to Lampa Controller focus
                     var last_active_context = Lampa.Controller.enabled().name;
@@ -2711,7 +2780,9 @@
 
                 this.buildSelection = function () {
                     var config = window.portal_config || getDefaultConfig();
-                    var articles = config.articles || [];
+                    var articles = (config.articles || []).filter(function(a) {
+                        return a && a.status !== 'draft' && a.isDraft !== true && a.draft !== true;
+                    });
 
                     html.empty();
 
@@ -2728,7 +2799,7 @@
                         container.append(
                             '<div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; color:rgba(255,255,255,0.4); font-size:1.2em; text-align:center;">' +
                                 '<div>Статей пока нет</div>' +
-                                '<div style="font-size:0.85em; margin-top:0.4em;">Добавьте статьи в панели управления tvshop_manager</div>' +
+                                '<div style="font-size:0.85em; margin-top:0.4em;">Добавьте статьи в админ-панели admin.html</div>' +
                             '</div>'
                         );
                         html.append(container);
@@ -2738,10 +2809,16 @@
                     var grid = $('<div class="articles-selection-list" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:1.2em; overflow-y:auto; padding-right:0.5em; flex:1;"></div>');
 
                     articles.forEach(function(art, idx) {
+                        var isPinned = (idx < 3 || art.pinned === true);
+                        var pinBadge = isPinned ? '<span style="background:rgba(0,229,255,0.16); color:#00e5ff; font-size:0.74em; font-weight:800; padding:2px 8px; border-radius:6px; margin-right:6px;">📌 Закреплено</span>' : '';
+                        var catBadge = art.category ? '<span style="background:rgba(255,255,255,0.08); color:rgba(255,255,255,0.75); font-size:0.74em; font-weight:700; padding:2px 8px; border-radius:6px;">' + escapeHtml(art.category) + '</span>' : '';
                         var card = $(
-                            '<div class="dashboard-card selector" data-art-index="' + idx + '" style="cursor:pointer; display:flex; flex-direction:column; justify-content:space-between; padding:1.2em; border-radius:12px; background:rgba(255,255,255,0.03); border:2px solid rgba(255,255,255,0.06); transition:all 0.2s; gap:0.8em;">' +
+                            '<div class="dashboard-card selector" data-art-index="' + idx + '" style="cursor:pointer; display:flex; flex-direction:column; justify-content:space-between; padding:1.2em; border-radius:12px; background:rgba(255,255,255,0.03); border:2px solid ' + (isPinned ? 'rgba(0,229,255,0.28)' : 'rgba(255,255,255,0.06)') + '; transition:all 0.2s; gap:0.8em;">' +
                                 '<div>' +
-                                    '<div style="color:#00e5ff; font-size:0.8em; font-weight:700; margin-bottom:0.4em;">' + escapeHtml(art.date || '') + '</div>' +
+                                    '<div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:0.45em;">' +
+                                        '<div style="display:flex; align-items:center; flex-wrap:wrap; gap:4px;">' + pinBadge + '<span style="color:#00e5ff; font-size:0.8em; font-weight:700;">' + escapeHtml(art.date || '') + '</span></div>' +
+                                        catBadge +
+                                    '</div>' +
                                     '<h3 style="font-size:1.2em; font-weight:700; color:#fff; margin:0 0 0.4em 0; line-height:1.35;">' + escapeHtml(art.title || 'Без названия') + '</h3>' +
                                 '</div>' +
                                 '<div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid rgba(255,255,255,0.06); padding-top:0.6em;">' +
@@ -2782,7 +2859,9 @@
 
                 this.buildArticleReader = function() {
                     var config = window.portal_config || getDefaultConfig();
-                    var articles = config.articles || [];
+                    var articles = (config.articles || []).filter(function(a) {
+                        return a && a.status !== 'draft' && a.isDraft !== true && a.draft !== true;
+                    });
 
                     html.empty();
 
@@ -2792,6 +2871,7 @@
                     }
 
                     var art = articles[selected_art_idx];
+                    var renderedBody = window.ArticleRenderer ? window.ArticleRenderer.render(art) : (art.contentHtml || '');
 
                     var readerContainer = $(
                         '<div class="article-reader-container" style="display:flex; flex-direction:column; width:100%; height:calc(100vh - 4.5em); box-sizing:border-box; padding:1.5em; overflow:hidden;">' +
@@ -2802,8 +2882,8 @@
                                 '</div>' +
                                 '<span style="color:rgba(255,255,255,0.4); font-size:0.9em;">' + escapeHtml(art.date || '') + '</span>' +
                             '</div>' +
-                            '<div class="article-scroll-body" style="flex:1; overflow-y:auto; padding-right:1em; line-height:1.7; font-size:1.15em; color:rgba(255,255,255,0.88);">' +
-                                (art.contentHtml || '') +
+                            '<div class="article-scroll-body article-body dark-theme" style="flex:1; overflow-y:auto; padding-right:1em; line-height:1.7; font-size:1.15em; color:rgba(255,255,255,0.9);">' +
+                                renderedBody +
                             '</div>' +
                             '<div class="instructions-footer-hint" style="margin-top:0.8em; flex-shrink:0;">' +
                                 '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:1.2em;height:1.2em;margin-right:0.4em;transform:rotate(90deg);"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>' +
@@ -3187,19 +3267,25 @@
             renderMobileHeader('Статьи и руководства', false, null, false);
             container.append('<h2 class="mobile-list-title">Все статьи</h2>');
 
-            var artList = config.articles || [];
+            var artList = (config.articles || []).filter(function(a) {
+                return a && a.status !== 'draft' && a.isDraft !== true && a.draft !== true;
+            });
             if (artList.length === 0) {
                 container.append('<div style="text-align:center; padding:40px; color:var(--mobile-text-muted);">Статей пока нет</div>');
             } else {
                 artList.forEach(function(art, idx) {
                     var artId = art.id || ('art-' + idx);
+                    var isPinned = (idx < 3 || art.pinned === true);
+                    var pinTag = isPinned ? '<span style="display:inline-block;background:var(--mobile-accent-bg);color:var(--mobile-accent);font-size:0.75em;font-weight:800;padding:2px 7px;border-radius:6px;margin-right:6px;">📌 Закреплено</span>' : '';
+                    var catTag = art.category ? (' • ' + escapeHtml(art.category)) : '';
                     var card = $(
                         '<div class="mobile-list-card" data-id="' + escapeHtml(artId) + '">' +
-                            '<div>' +
+                            '<div style="min-width:0;padding-right:8px;">' +
+                                '<div style="margin-bottom:4px;">' + pinTag + '</div>' +
                                 '<div class="mobile-list-card-title">' + escapeHtml(art.title || 'Без названия') + '</div>' +
-                                '<div class="mobile-list-card-subtitle">' + escapeHtml(art.date || '') + (art.videoUrl ? ' • С видео' : '') + '</div>' +
+                                '<div class="mobile-list-card-subtitle">' + escapeHtml(art.date || '') + catTag + (art.videoUrl ? ' • Видео' : '') + '</div>' +
                             '</div>' +
-                            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" style="width:1.2em;height:1.2em;color:var(--mobile-accent);"><path d="M9 18l6-6-6-6"/></svg>' +
+                            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" style="width:1.2em;height:1.2em;color:var(--mobile-accent);flex-shrink:0;"><path d="M9 18l6-6-6-6"/></svg>' +
                         '</div>'
                     );
                     container.append(card);
@@ -3220,8 +3306,8 @@
             container.empty();
 
             var basePath = window.location.pathname.substring(0, window.location.pathname.lastIndexOf('/') + 1);
-            var shareUrl = window.location.origin + basePath + 'article.html?id=' + (art.id || '');
-            renderMobileHeader(art.title || 'Статья', true, function() {
+            var shareUrl = window.location.origin + basePath + 'articles/' + encodeURIComponent(art.id || '') + '.html';
+            renderMobileHeader('Статья', true, function() {
                 mobileActiveArtId = null;
                 var newUrl = window.location.origin + window.location.pathname + '?mobile=1&tab=articles';
                 window.history.pushState({}, '', newUrl);
@@ -3237,20 +3323,26 @@
                     '</a>';
             }
 
+            var renderedHtml = window.ArticleRenderer ? window.ArticleRenderer.render(art) : (art.contentHtml || '');
+            var isDark = !$('body').hasClass('light-theme');
+
             var card = $(
                 '<div class="mobile-card" style="line-height:1.7; font-size:1.05em;">' +
-                    '<div style="color:var(--mobile-accent); font-size:0.85em; font-weight:700; margin-bottom:8px;">' + escapeHtml(art.date || '') + '</div>' +
+                    '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">' +
+                        '<span style="color:var(--mobile-accent); font-size:0.85em; font-weight:700;">' + escapeHtml(art.date || '') + '</span>' +
+                        (art.category ? '<span style="background:var(--mobile-accent-bg);color:var(--mobile-accent);font-size:0.78em;font-weight:700;padding:2px 8px;border-radius:8px;">' + escapeHtml(art.category) + '</span>' : '') +
+                    '</div>' +
                     '<h2 style="font-size:1.4em; font-weight:800; color:var(--mobile-text); margin:0 0 16px 0; line-height:1.3;">' + escapeHtml(art.title || '') + '</h2>' +
                     videoBtnHtml +
-                    '<div class="article-mobile-body" style="color:var(--mobile-text-secondary);">' +
-                        (art.contentHtml || '') +
+                    '<div class="article-mobile-body article-body ' + (isDark ? 'dark-theme' : '') + '" style="color:var(--mobile-text-secondary);">' +
+                        renderedHtml +
                     '</div>' +
                 '</div>'
             );
             container.append(card);
 
             // Lightbox for article images
-            card.find('img').css({ 'max-width': '100%', 'border-radius': '8px', 'margin': '12px 0', 'cursor': 'pointer' });
+            card.find('img').css({ 'max-width': '100%', 'border-radius': '8px', 'margin': '12px auto', 'cursor': 'pointer' });
         }
 
         function renderMobileHeader(titleText, showBack, onBackClick, showShare, shareUrl) {
@@ -3344,13 +3436,15 @@
             
             var promo = config.promo || { title: 'Добро пожаловать!', text: 'Качественная настройка и поддержка вашего Android Smart TV и приставок.', badge: 'Акция' };
             var promoText = (promo.text || '').replace(/\n/g, '<br>');
+            var promoUrl = promo.link || 'https://clck.ru/3UPTFy';
+            var promoBtnLabel = promo.actionText || 'Перейти к регистрации';
             var promoHtml = 
                 '<div class="mobile-card" style="background:linear-gradient(135deg, rgba(0,229,255,0.12) 0%, var(--mobile-card-bg) 100%) !important; border: 1px solid rgba(0,229,255,0.2) !important;">' +
                     '<div class="mobile-step-number" style="color:var(--mobile-accent) !important; margin-bottom:4px;">' + escapeHtml(promo.badge || 'Промо') + '</div>' +
                     '<h2 style="font-size:1.35em; font-weight:800; color:var(--mobile-text); margin-bottom:8px;">' + escapeHtml(promo.title) + '</h2>' +
                     '<p style="font-size:0.98em; line-height:1.5; color:var(--mobile-text-secondary); margin:0;">' + promoText + '</p>' +
-                    '<a href="https://clck.ru/3UPTFy" target="_blank" class="mobile-video-btn" style="margin-top:14px; margin-bottom:0 !important;">' +
-                        'Перейти к регистрации' +
+                    '<a href="' + escapeHtml(promoUrl) + '" target="_blank" class="mobile-video-btn" style="margin-top:14px; margin-bottom:0 !important;">' +
+                        escapeHtml(promoBtnLabel) +
                     '</a>' +
                 '</div>';
             container.append(promoHtml);
@@ -3424,21 +3518,46 @@
             
             var supportTg = config.supportTg || '@android_tv_shop';
             var tgUrl = 'https://t.me/' + supportTg.replace('@', '');
+            var products = config.products || [];
+
+            if (products.length > 0) {
+                container.append('<h2 class="mobile-list-title">Каталог оборудования</h2>');
+                products.forEach(function(item) {
+                    var prodCard = $(
+                        '<div class="mobile-card" style="display:flex; flex-direction:column; gap:12px;">' +
+                            '<div style="display:flex; gap:12px; align-items:center;">' +
+                                '<img src="' + escapeHtml(item.imageUrl || 'app_logo.png?v=2') + '" alt="" style="width:68px;height:68px;object-fit:contain;border-radius:10px;background:rgba(255,255,255,0.06);padding:4px;flex-shrink:0;">' +
+                                '<div style="min-width:0; flex:1;">' +
+                                    '<div style="font-weight:800; font-size:1.1em; color:var(--mobile-text); line-height:1.3;">' + escapeHtml(item.title || '') + '</div>' +
+                                    '<div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:6px;">' +
+                                        '<span style="color:var(--mobile-accent); font-weight:800; font-size:1.05em;">' + escapeHtml(item.price || '') + '</span>' +
+                                        (item.available ? '<span style="font-size:0.78em;font-weight:700;padding:2px 8px;border-radius:6px;background:var(--mobile-accent-bg);color:var(--mobile-accent);">' + escapeHtml(item.available) + '</span>' : '') +
+                                        (item.condition ? '<span style="font-size:0.78em;font-weight:700;padding:2px 8px;border-radius:6px;background:rgba(255,255,255,0.08);color:var(--mobile-text-muted);">' + escapeHtml(item.condition) + '</span>' : '') +
+                                    '</div>' +
+                                '</div>' +
+                            '</div>' +
+                            (item.desc ? '<p style="font-size:0.95em; line-height:1.5; color:var(--mobile-text-secondary); margin:0;">' + escapeHtml(item.desc) + '</p>' : '') +
+                            '<a href="' + tgUrl + '" target="_blank" class="mobile-tg-btn" style="align-self:stretch; justify-content:center;">Заказать в Telegram</a>' +
+                        '</div>'
+                    );
+                    container.append(prodCard);
+                });
+            }
             
             var shopHtml = 
-                '<div class="mobile-card" style="text-align:center; padding:36px 20px; display:flex; flex-direction:column; align-items:center; gap:20px;">' +
-                    '<div style="width:72px; height:72px; background:var(--mobile-accent-bg); border-radius:50%; display:flex; align-items:center; justify-content:center; color:var(--mobile-accent);">' +
-                        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="width:32px;height:32px;"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>' +
+                '<div class="mobile-card" style="text-align:center; padding:28px 20px; display:flex; flex-direction:column; align-items:center; gap:16px;">' +
+                    '<div style="width:60px; height:60px; background:var(--mobile-accent-bg); border-radius:50%; display:flex; align-items:center; justify-content:center; color:var(--mobile-accent);">' +
+                        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="width:28px;height:28px;"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>' +
                     '</div>' +
                     '<div>' +
-                        '<h2 style="font-size:1.35em; font-weight:800; color:var(--mobile-text); margin-bottom:8px;">Магазин в Telegram</h2>' +
-                        '<p style="font-size:0.98em; line-height:1.6; color:var(--mobile-text-secondary); margin:0;">' +
-                            'Каталог оборудования, ТВ-приставок и подписок временно перенесен в наш официальный Telegram. Перейдите по кнопке ниже, чтобы посмотреть ассортимент и оформить заказ напрямую у менеджера.' +
+                        '<h2 style="font-size:1.25em; font-weight:800; color:var(--mobile-text); margin-bottom:6px;">Заказ и консультация в Telegram</h2>' +
+                        '<p style="font-size:0.95em; line-height:1.55; color:var(--mobile-text-secondary); margin:0;">' +
+                            'Напишите нам в официальный Telegram-аккаунт для подбора приставки, актуального наличия и оформления заказа.' +
                         '</p>' +
                     '</div>' +
-                    '<a href="' + tgUrl + '" target="_blank" class="mobile-tg-btn" style="align-self:stretch; justify-content:center; padding:12px; margin-top:6px;">' +
+                    '<a href="' + tgUrl + '" target="_blank" class="mobile-tg-btn" style="align-self:stretch; justify-content:center; padding:12px;">' +
                         '<svg viewBox="0 0 24 24" fill="currentColor" style="width:1.2em;height:1.2em;margin-right:4px;"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69.01-.03.01-.14-.07-.2-.08-.06-.19-.04-.27-.02-.12.02-1.96 1.24-5.52 3.64-.52.36-.99.53-1.41.52-.46-.01-1.35-.26-2.01-.48-.81-.27-1.46-.42-1.4-.88.03-.24.36-.49.99-.75 3.87-1.68 6.45-2.79 7.74-3.33 3.68-1.54 4.44-1.81 4.94-1.82.11 0 .36.03.52.16.14.11.18.26.19.38 0 .1.01.22 0 .33z"/></svg>' +
-                        'Перейти в Telegram-магазин' +
+                        'Написать в Telegram (' + escapeHtml(supportTg) + ')' +
                     '</a>' +
                 '</div>';
             container.append(shopHtml);

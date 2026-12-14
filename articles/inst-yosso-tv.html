@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
     <title>Подключение телевидения YOSSO TV (50 рублей в месяц) - TV SHOP</title>
+    <meta name="description" content="Инструкция по регистрации и настройке более 1500 телеканалов в отличном качестве всего за 50 рублей в месяц. Переходим по ссылке регистрации или по QR-коду на телефоне. Вводим с...">
     <link rel="icon" type="image/png" href="../app_logo.png?v=2">
     <link rel="canonical" href="https://tvshopru.github.io/sup.tvshop/articles/inst-yosso-tv.html">
 
@@ -11,6 +12,7 @@
     <meta property="og:site_name" content="TV SHOP">
     <meta property="og:type" content="article">
     <meta property="og:title" content="Подключение телевидения YOSSO TV (50 рублей в месяц)">
+    <meta property="og:description" content="Инструкция по регистрации и настройке более 1500 телеканалов в отличном качестве всего за 50 рублей в месяц. Переходим по ссылке регистрации или по QR-коду на телефоне. Вводим с...">
     <meta property="og:image" content="https://tvshopru.github.io/sup.tvshop/app_logo.png">
     <meta property="og:image:width" content="300">
     <meta property="og:image:height" content="300">
@@ -22,7 +24,7 @@
     <meta name="twitter:image" content="https://tvshopru.github.io/sup.tvshop/app_logo.png">
 
     <!-- Unified Stylesheet -->
-    <link rel="stylesheet" href="../css/article.css?v=20261013_01">
+    <link rel="stylesheet" href="../css/article.css?v=20261214_01">
     <style>
         :root {
             --bg-color: #ffffff;
@@ -108,24 +110,28 @@
             margin-bottom: 28px; transition: all 0.2s;
         }
         .video-banner-btn:hover { background: var(--accent-color); color: #ffffff; box-shadow: 0 4px 14px rgba(36, 129, 204, 0.3); }
+        .lightbox-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.92); backdrop-filter: blur(8px); z-index: 99999; display: none; align-items: center; justify-content: center; cursor: zoom-out; padding: 20px; }
+        .lightbox-overlay.active { display: flex; }
+        .lightbox-img { max-width: 96%; max-height: 94%; object-fit: contain; border-radius: 8px; box-shadow: 0 10px 40px rgba(0,0,0,0.8); }
+        .lightbox-close { position: absolute; top: 16px; right: 16px; width: 42px; height: 42px; background: rgba(255,255,255,0.15); color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; cursor: pointer; }
         .share-toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(100px); background: #1e293b; color: #fff; padding: 10px 20px; border-radius: 30px; font-size: 0.88em; font-weight: 600; opacity: 0; transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1); z-index: 1000; box-shadow: 0 4px 20px rgba(0,0,0,0.25); pointer-events: none; }
         .share-toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
     </style>
 </head>
 <body>
     <header class="top-navbar">
-        <a href="../articles.html" class="brand-link" title="&#1042;&#1089;&#1077; &#1089;&#1090;&#1072;&#1090;&#1100;&#1080; TV SHOP">
+        <a href="../articles.html" class="brand-link" title="Все статьи TV SHOP">
             <img src="../app_logo.png" alt="TV SHOP Logo">
         </a>
         <div class="nav-actions">
-            <a href="../articles.html" class="nav-btn" title="&#1042;&#1077;&#1088;&#1085;&#1091;&#1090;&#1100;&#1089;&#1103; &#1082; &#1089;&#1087;&#1080;&#1089;&#1082;&#1091; &#1089;&#1090;&#1072;&#1090;&#1077;&#1081;">
+            <a href="../articles.html" class="nav-btn" title="Вернуться к списку статей">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-                <span>&#1042;&#1089;&#1077; &#1089;&#1090;&#1072;&#1090;&#1100;&#1080;</span>
+                <span>Все статьи</span>
             </a>
-            <button type="button" class="nav-btn nav-btn-icon" id="btn-theme-toggle" title="&#1055;&#1077;&#1088;&#1077;&#1082;&#1083;&#1102;&#1095;&#1080;&#1090;&#1100; &#1090;&#1077;&#1084;&#1091;">
+            <button type="button" class="nav-btn nav-btn-icon" id="btn-theme-toggle" title="Переключить тему">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></svg>
             </button>
-            <button type="button" class="nav-btn nav-btn-icon" id="btn-share-article" title="&#1055;&#1086;&#1076;&#1077;&#1083;&#1080;&#1090;&#1100;&#1089;&#1103; &#1089;&#1090;&#1072;&#1090;&#1100;&#1077;&#1081;">
+            <button type="button" class="nav-btn nav-btn-icon" id="btn-share-article" title="Поделиться статьей">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
             </button>
         </div>
@@ -140,7 +146,7 @@
                         <svg viewBox="0 0 24 24" fill="#2481cc" style="width:16px;height:16px;"><circle cx="12" cy="12" r="12" fill="#2481cc"/><path d="M5.4 11.9l11.7-4.5c.5-.2 1.1.1 1 .7l-2 9.4c-.1.6-.7.8-1.2.5l-3.3-2.4-1.6 1.5c-.2.2-.4.3-.7.3l.2-3.4 6.2-5.6c.3-.2-.1-.4-.4-.2l-7.7 4.9-3.3-1c-.7-.2-.7-.7.1-1z" fill="#fff"/></svg>
                         <span>TV SHOP</span>
                     </a>
-                    <span class="meta-dot">&#8226;</span>
+                    <span class="meta-dot">•</span>
                     <span class="article-meta-date">8 октября 2026</span>
                     
                 </div>
@@ -150,20 +156,20 @@
 
             <div class="article-body">
                 <p>Инструкция по регистрации и настройке более 1500 телеканалов в отличном качестве всего за 50 рублей в месяц.</p>
-<ol><li>Переходим по ссылке регистрации или по QR-коду на телефоне. Вводим свои данные для создания аккаунта (если письмо подтверждения не приходит — проверьте папку «Спам»). После регистрации вам сразу доступен бесплатный тест на 24 часа.</li></ol>
-<div class="article-image-figure"><img src="../img/yosso_step1.png" alt="" /></div>
-<ol><li>После входа в личный кабинет переходим в раздел <b>«Дашборд»</b>.</li></ol>
-<div class="article-image-figure"><img src="../img/yosso_step2.png" alt="" /></div>
-<ol><li>Спускаемся до раздела <b>«Плейлисты»</b> и нажимаем кнопку копирования ссылки на ваш персональный плейлист. Вставляем эту ссылку в плеер на ТВ-приставке (<b>TiviMate</b> или <b>Televizo</b>).</li></ol>
-<div class="article-image-figure"><img src="../img/yosso_step3.png" alt="" /></div>
-<ol><li>Для продления подписки переходим в раздел <b>«Пополнение баланса»</b>.</li></ol>
-<div class="article-image-figure"><img src="../img/yosso_step4.png" alt="" /></div>
-<ol><li>Вводим сумму пополнения, выбираем удобный способ оплаты (карта, СБП и др.) и следуем подсказкам платежной системы.</li></ol>
-<div class="article-image-figure"><img src="../img/yosso_step5.png" alt="" /></div>
-<ol><li>После зачисления средств переходим в раздел <b>«Подписка»</b> для активации тарифа на нужный срок (можно сразу на год).</li></ol>
-<div class="article-image-figure"><img src="../img/yosso_step6.png" alt="" /></div>
-<ol><li><b>ВАЖНО:</b> Выберите нужное количество подключений (устройств) и нажмите кнопку <b>«Оформить и продлить»</b>.</li></ol>
-<div class="article-image-figure"><img src="../img/yosso_step7.png" alt="" /></div>
+<ol start="1"><li>Переходим по ссылке регистрации или по QR-коду на телефоне. Вводим свои данные для создания аккаунта (если письмо подтверждения не приходит — проверьте папку «Спам»). После регистрации вам сразу доступен бесплатный тест на 24 часа.</li></ol>
+<figure class="article-image-figure"><img src="../img/yosso_step1.png" alt="" loading="lazy" /></figure>
+<ol start="2"><li>После входа в личный кабинет переходим в раздел <b>«Дашборд»</b>.</li></ol>
+<figure class="article-image-figure"><img src="../img/yosso_step2.png" alt="" loading="lazy" /></figure>
+<ol start="3"><li>Спускаемся до раздела <b>«Плейлисты»</b> и нажимаем кнопку копирования ссылки на ваш персональный плейлист. Вставляем эту ссылку в плеер на ТВ-приставке (<b>TiviMate</b> или <b>Televizo</b>).</li></ol>
+<figure class="article-image-figure"><img src="../img/yosso_step3.png" alt="" loading="lazy" /></figure>
+<ol start="4"><li>Для продления подписки переходим в раздел <b>«Пополнение баланса»</b>.</li></ol>
+<figure class="article-image-figure"><img src="../img/yosso_step4.png" alt="" loading="lazy" /></figure>
+<ol start="5"><li>Вводим сумму пополнения, выбираем удобный способ оплаты (карта, СБП и др.) и следуем подсказкам платежной системы.</li></ol>
+<figure class="article-image-figure"><img src="../img/yosso_step5.png" alt="" loading="lazy" /></figure>
+<ol start="6"><li>После зачисления средств переходим в раздел <b>«Подписка»</b> для активации тарифа на нужный срок (можно сразу на год).</li></ol>
+<figure class="article-image-figure"><img src="../img/yosso_step6.png" alt="" loading="lazy" /></figure>
+<ol start="7"><li><b>ВАЖНО:</b> Выберите нужное количество подключений (устройств) и нажмите кнопку <b>«Оформить и продлить»</b>.</li></ol>
+<figure class="article-image-figure"><img src="../img/yosso_step7.png" alt="" loading="lazy" /></figure>
             </div>
 
             <footer class="article-footer">
@@ -171,18 +177,18 @@
                     <div class="footer-channel-info">
                         <img src="../app_logo.png" alt="TV SHOP Logo">
                         <div class="footer-channel-text">
-                            <div class="footer-channel-title">TV SHOP &#8212; &#1050;&#1072;&#1085;&#1072;&#1083;&#1099; &#1080; &#1087;&#1086;&#1076;&#1076;&#1077;&#1088;&#1078;&#1082;&#1072;</div>
-                            <div class="footer-channel-desc">&#1053;&#1086;&#1074;&#1086;&#1089;&#1090;&#1080;, &#1086;&#1073;&#1085;&#1086;&#1074;&#1083;&#1077;&#1085;&#1080;&#1103; &#1080;&#1085;&#1089;&#1090;&#1088;&#1091;&#1082;&#1094;&#1080;&#1081; &#1080; &#1089;&#1074;&#1103;&#1079;&#1100; &#1089; &#1087;&#1086;&#1076;&#1076;&#1077;&#1088;&#1078;&#1082;&#1086;&#1081;</div>
+                            <div class="footer-channel-title">TV SHOP — Каналы и поддержка</div>
+                            <div class="footer-channel-desc">Новости, обновления инструкций и связь с поддержкой</div>
                         </div>
                     </div>
                     <div class="footer-channel-actions">
-                        <a href="https://t.me/android_tv_shop" target="_blank" rel="noopener noreferrer" class="channel-btn-tg" title="&#1050;&#1072;&#1085;&#1072;&#1083; TV SHOP &#1074; Telegram">
+                        <a href="https://t.me/android_tv_shop" target="_blank" rel="noopener noreferrer" class="channel-btn-tg" title="Канал TV SHOP в Telegram">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .37z"/></svg>
                             <span>Telegram</span>
                         </a>
-                        <a href="https://max.ru/join/K8fJHylVHjrJMeqV36SWe8wsdHSTUjl3t8iWhAfHFyk" target="_blank" rel="noopener noreferrer" class="channel-btn-max" title="&#1050;&#1072;&#1085;&#1072;&#1083; TV SHOP &#1074; MAX">
+                        <a href="https://max.ru/join/K8fJHylVHjrJMeqV36SWe8wsdHSTUjl3t8iWhAfHFyk" target="_blank" rel="noopener noreferrer" class="channel-btn-max" title="Канал TV SHOP в MAX">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.477 3 2 6.94 2 11.8c0 2.76 1.45 5.23 3.73 6.86-.16.92-.61 2.45-1.78 3.52 0 0 2.42.12 4.75-1.45.98.27 2.02.42 3.3.42 5.523 0 10-3.94 10-8.8S17.523 3 12 3z"/></svg>
-                            <span>&#1050;&#1072;&#1085;&#1072;&#1083; MAX</span>
+                            <span>Канал MAX</span>
                         </a>
                     </div>
                 </div>
@@ -190,7 +196,8 @@
         </article>
     </main>
 
-    <div class="share-toast" id="share-toast">&#10003; &#1057;&#1089;&#1099;&#1083;&#1082;&#1072; &#1089;&#1082;&#1086;&#1087;&#1080;&#1088;&#1086;&#1074;&#1072;&#1085;&#1072; &#1074; &#1073;&#1091;&#1092;&#1077;&#1088; &#1086;&#1073;&#1084;&#1077;&#1085;&#1072;!</div>
+    <div class="lightbox-overlay" id="lightbox-overlay"><div class="lightbox-close">&times;</div><img class="lightbox-img" id="lightbox-img" alt="Просмотр фото"></div>
+    <div class="share-toast" id="share-toast">✓ Ссылка скопирована в буфер обмена!</div>
 
     <script>
         (function() {
@@ -205,9 +212,16 @@
                 if (navigator.clipboard) {
                     navigator.clipboard.writeText(url).then(showToast);
                 } else {
-                    prompt("&#1057;&#1082;&#1086;&#1087;&#1080;&#1088;&#1091;&#1081;&#1090;&#1077; &#1089;&#1089;&#1099;&#1083;&#1082;&#1091;:", url);
+                    prompt("Скопируйте ссылку:", url);
                 }
             });
+            var lb = document.getElementById("lightbox-overlay");
+            var lbImg = document.getElementById("lightbox-img");
+            document.querySelectorAll(".article-body img").forEach(function(img) {
+                img.addEventListener("click", function() { lbImg.src = img.src; lb.classList.add("active"); });
+            });
+            if (lb) lb.addEventListener("click", function() { lb.classList.remove("active"); lbImg.src = ""; });
+            document.addEventListener("keydown", function(e) { if (e.key === "Escape" && lb) { lb.classList.remove("active"); } });
             function showToast() {
                 var toast = document.getElementById("share-toast");
                 toast.classList.add("show");

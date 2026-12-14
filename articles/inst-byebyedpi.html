@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
     <title>Настройка Ютуб ByeByeDPI - TV SHOP</title>
+    <meta name="description" content="Подробное руководство по настройке и подбору стратегий в приложении ByeByeDPI для стабильной работы YouTube на ТВ-приставках. Прежде чем начать настройку, обязательно обновите B...">
     <link rel="icon" type="image/png" href="../app_logo.png?v=2">
     <link rel="canonical" href="https://tvshopru.github.io/sup.tvshop/articles/inst-byebyedpi.html">
 
@@ -11,6 +12,7 @@
     <meta property="og:site_name" content="TV SHOP">
     <meta property="og:type" content="article">
     <meta property="og:title" content="Настройка Ютуб ByeByeDPI">
+    <meta property="og:description" content="Подробное руководство по настройке и подбору стратегий в приложении ByeByeDPI для стабильной работы YouTube на ТВ-приставках. Прежде чем начать настройку, обязательно обновите B...">
     <meta property="og:image" content="https://tvshopru.github.io/sup.tvshop/app_logo.png">
     <meta property="og:image:width" content="300">
     <meta property="og:image:height" content="300">
@@ -22,7 +24,7 @@
     <meta name="twitter:image" content="https://tvshopru.github.io/sup.tvshop/app_logo.png">
 
     <!-- Unified Stylesheet -->
-    <link rel="stylesheet" href="../css/article.css?v=20261013_01">
+    <link rel="stylesheet" href="../css/article.css?v=20261214_01">
     <style>
         :root {
             --bg-color: #ffffff;
@@ -108,6 +110,10 @@
             margin-bottom: 28px; transition: all 0.2s;
         }
         .video-banner-btn:hover { background: var(--accent-color); color: #ffffff; box-shadow: 0 4px 14px rgba(36, 129, 204, 0.3); }
+        .lightbox-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.92); backdrop-filter: blur(8px); z-index: 99999; display: none; align-items: center; justify-content: center; cursor: zoom-out; padding: 20px; }
+        .lightbox-overlay.active { display: flex; }
+        .lightbox-img { max-width: 96%; max-height: 94%; object-fit: contain; border-radius: 8px; box-shadow: 0 10px 40px rgba(0,0,0,0.8); }
+        .lightbox-close { position: absolute; top: 16px; right: 16px; width: 42px; height: 42px; background: rgba(255,255,255,0.15); color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; cursor: pointer; }
         .share-toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(100px); background: #1e293b; color: #fff; padding: 10px 20px; border-radius: 30px; font-size: 0.88em; font-weight: 600; opacity: 0; transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1); z-index: 1000; box-shadow: 0 4px 20px rgba(0,0,0,0.25); pointer-events: none; }
         .share-toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
     </style>
@@ -202,6 +208,7 @@
         </article>
     </main>
 
+    <div class="lightbox-overlay" id="lightbox-overlay"><div class="lightbox-close">&times;</div><img class="lightbox-img" id="lightbox-img" alt="Просмотр фото"></div>
     <div class="share-toast" id="share-toast">✓ Ссылка скопирована в буфер обмена!</div>
 
     <script>
@@ -220,6 +227,13 @@
                     prompt("Скопируйте ссылку:", url);
                 }
             });
+            var lb = document.getElementById("lightbox-overlay");
+            var lbImg = document.getElementById("lightbox-img");
+            document.querySelectorAll(".article-body img").forEach(function(img) {
+                img.addEventListener("click", function() { lbImg.src = img.src; lb.classList.add("active"); });
+            });
+            if (lb) lb.addEventListener("click", function() { lb.classList.remove("active"); lbImg.src = ""; });
+            document.addEventListener("keydown", function(e) { if (e.key === "Escape" && lb) { lb.classList.remove("active"); } });
             function showToast() {
                 var toast = document.getElementById("share-toast");
                 toast.classList.add("show");

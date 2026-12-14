@@ -265,7 +265,7 @@
         },
 
         /**
-         * Cleans legacy HTML (removes placeholder artefacts, normalizes image sources)
+         * Cleans legacy & editor HTML (removes editor artefacts, normalizes image sources & links)
          */
         cleanHtml: function (html) {
             if (!html || !html.trim()) return '';
@@ -274,8 +274,10 @@
             var temp = document.createElement('div');
             temp.innerHTML = html;
 
-            var placeholders = temp.querySelectorAll('.tg-photo-placeholder, .tg-img-hover-actions');
-            placeholders.forEach(function (el) { el.remove(); });
+            // Remove legacy or transient editor elements
+            temp.querySelectorAll('.tg-photo-placeholder, .tg-img-hover-actions, .ed-upload-pill, .ed-img-toolbar, .ed-btn-gear, .ed-embed-bar').forEach(function (el) {
+                el.remove();
+            });
 
             var wrappers = temp.querySelectorAll('.tg-img-wrapper');
             wrappers.forEach(function (w) {
@@ -285,25 +287,96 @@
 
             var imgs = temp.querySelectorAll('img');
             imgs.forEach(function (img) {
-                var src = img.getAttribute('src') || '';
-                src = src.replace(/^https?:\/\/[^\/]+\/(img\/[^\s"']+)/i, '$1');
+                var repoSrc = img.getAttribute('data-repo-src') || '';
+                var src = repoSrc || img.getAttribute('src') || '';
+                src = src.replace(/^https?:\/\/raw\.githubusercontent\.com\/[^\/]+\/[^\/]+\/[^\/]+\/(img\/[^\s"'?]+).*$/i, '$1');
+                src = src.replace(/^https?:\/\/[^\/]+\/(?:[^\/]+\/)?(img\/[^\s"']+)/i, '$1');
                 src = src.replace(/^https?:\/\/[^\/]+:?\d*\/(img\/[^\s"']+)/i, '$1');
+                src = src.replace(/^\.\/(img\/)/i, '$1');
                 img.setAttribute('src', src);
+                if (!img.getAttribute('loading')) img.setAttribute('loading', 'lazy');
+                img.removeAttribute('data-repo-src');
                 img.removeAttribute('title');
             });
 
-            var captions = temp.querySelectorAll('.tg-img-caption');
+            var captions = temp.querySelectorAll('.tg-img-caption, .article-image-caption, figcaption');
             captions.forEach(function (el) {
                 var txt = el.textContent.trim();
-                if (!txt || txt === 'Подпись' || txt === 'Подпись к фото...') {
+                if (!txt || txt === 'Подпись' || txt === 'Подпись к фото...' || txt === 'Подпись к фото') {
                     el.remove();
+                } else {
+                    el.removeAttribute('contenteditable');
                 }
+            });
+
+            // Remove transient editor attributes
+            temp.querySelectorAll('[contenteditable], [data-node-view-wrapper], .ProseMirror-trailingBreak').forEach(function (el) {
+                if (el.classList.contains('ProseMirror-trailingBreak')) {
+                    el.remove();
+                    return;
+                }
+                el.removeAttribute('contenteditable');
+            });
+
+            // Ensure external links open safely in new tab
+            temp.querySelectorAll('a[href]').forEach(function (a) {
+                var href = a.getAttribute('href') || '';
+                if (/^(https?:\/\/|tg:\/\/)/i.test(href)) {
+                    a.setAttribute('target', '_blank');
+                    a.setAttribute('rel', 'noopener noreferrer');
+                }
+            });
+
+            // Auto-link plain @username mentions safely in text nodes (skipping existing <a>, <code>, <pre>, <kbd>)
+            if (typeof NodeFilter !== 'undefined') {
+                var walker = document.createTreeWalker(temp, NodeFilter.SHOW_TEXT, null, false);
+                var textNodes = [];
+                var tn;
+                while ((tn = walker.nextNode())) {
+                    if (tn.parentElement && !tn.parentElement.closest('a, code, pre, kbd, script, style, cite')) {
+                        if (/@[a-zA-Z0-9_]{4,32}/.test(tn.nodeValue || '')) {
+                            textNodes.push(tn);
+                        }
+                    }
+                }
+                textNodes.forEach(function (node) {
+                    var val = node.nodeValue;
+                    var parts = val.split(/(@[a-zA-Z0-9_]{4,32})/g);
+                    if (parts.length <= 1) return;
+                    var frag = document.createDocumentFragment();
+                    parts.forEach(function (part) {
+                        var m = part.match(/^@([a-zA-Z0-9_]{4,32})$/);
+                        if (m) {
+                            var a = document.createElement('a');
+                            a.href = 'https://t.me/' + m[1];
+                            a.target = '_blank';
+                            a.rel = 'noopener noreferrer';
+                            a.className = 'article-tg-mention';
+                            a.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:middle;margin-right:2px;"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .37z"/></svg>@' + m[1];
+                            frag.appendChild(a);
+                        } else if (part) {
+                            frag.appendChild(document.createTextNode(part));
+                        }
+                    });
+                    node.parentNode.replaceChild(frag, node);
+                });
+            }
+
+            // Keep TaskList checkboxes readonly-friendly in public view while preserving checked visuals
+            temp.querySelectorAll('ul[data-type="taskList"] input[type="checkbox"]').forEach(function (cb) {
+                var li = cb.closest('li[data-checked]');
+                if (li && li.getAttribute('data-checked') === 'true') {
+                    cb.setAttribute('checked', 'checked');
+                } else {
+                    cb.removeAttribute('checked');
+                }
+                cb.setAttribute('disabled', 'disabled');
             });
 
             var lis = temp.querySelectorAll('li');
             lis.forEach(function (li) {
                 var txt = li.textContent.trim();
-                if (!txt && !li.querySelector('img, span, strong, b, a')) {
+                if (!txt && !li.querySelector('img, span, strong, b, a, figure, input')) {
                     li.remove();
                 }
             });
@@ -324,6 +397,11 @@
          */
         render: function (articleOrData) {
             if (!articleOrData) return '';
+
+            // 0. If article was edited in Studio v2 (TipTap HTML), contentHtml is the authoritative source
+            if ((articleOrData.editorVersion === 2 || articleOrData.preferHtml === true) && articleOrData.contentHtml && articleOrData.contentHtml.trim()) {
+                return this.cleanHtml(articleOrData.contentHtml);
+            }
 
             // 1. Check if passed an Editor.js data object
             if (articleOrData.blocks && Array.isArray(articleOrData.blocks) && articleOrData.blocks.length > 0) {
@@ -577,12 +655,14 @@
 '    <meta charset="UTF-8">\n' +
 '    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">\n' +
 '    <title>' + this.escapeHtml(title) + ' - TV SHOP</title>\n' +
+'    <meta name="description" content="' + this.escapeHtml(description) + '">\n' +
 '    <link rel="icon" type="image/png" href="../app_logo.png?v=2">\n' +
 '    <link rel="canonical" href="' + canonicalUrl + '">\n\n' +
 '    <!-- Open Graph for Telegram & Social Previews (Compact Title-Only Card) -->\n' +
 '    <meta property="og:site_name" content="TV SHOP">\n' +
 '    <meta property="og:type" content="article">\n' +
 '    <meta property="og:title" content="' + this.escapeHtml(title) + '">\n' +
+'    <meta property="og:description" content="' + this.escapeHtml(description) + '">\n' +
 '    <meta property="og:image" content="' + this.escapeHtml(ogImage) + '">\n' +
 '    <meta property="og:image:width" content="300">\n' +
 '    <meta property="og:image:height" content="300">\n' +
@@ -592,7 +672,7 @@
 '    <meta name="twitter:title" content="' + this.escapeHtml(title) + '">\n' +
 '    <meta name="twitter:image" content="' + this.escapeHtml(ogImage) + '">\n\n' +
 '    <!-- Unified Stylesheet -->\n' +
-'    <link rel="stylesheet" href="../css/article.css?v=20261013_01">\n' +
+'    <link rel="stylesheet" href="../css/article.css?v=20261214_01">\n' +
 '    <style>\n' +
 '        :root {\n' +
 '            --bg-color: #ffffff;\n' +
@@ -678,6 +758,10 @@
 '            margin-bottom: 28px; transition: all 0.2s;\n' +
 '        }\n' +
 '        .video-banner-btn:hover { background: var(--accent-color); color: #ffffff; box-shadow: 0 4px 14px rgba(36, 129, 204, 0.3); }\n' +
+'        .lightbox-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.92); backdrop-filter: blur(8px); z-index: 99999; display: none; align-items: center; justify-content: center; cursor: zoom-out; padding: 20px; }\n' +
+'        .lightbox-overlay.active { display: flex; }\n' +
+'        .lightbox-img { max-width: 96%; max-height: 94%; object-fit: contain; border-radius: 8px; box-shadow: 0 10px 40px rgba(0,0,0,0.8); }\n' +
+'        .lightbox-close { position: absolute; top: 16px; right: 16px; width: 42px; height: 42px; background: rgba(255,255,255,0.15); color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; cursor: pointer; }\n' +
 '        .share-toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(100px); background: #1e293b; color: #fff; padding: 10px 20px; border-radius: 30px; font-size: 0.88em; font-weight: 600; opacity: 0; transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1); z-index: 1000; box-shadow: 0 4px 20px rgba(0,0,0,0.25); pointer-events: none; }\n' +
 '        .share-toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }\n' +
 '    </style>\n' +
@@ -741,6 +825,7 @@
 '            </footer>\n' +
 '        </article>\n' +
 '    </main>\n\n' +
+'    <div class="lightbox-overlay" id="lightbox-overlay"><div class="lightbox-close">&times;</div><img class="lightbox-img" id="lightbox-img" alt="Просмотр фото"></div>\n' +
 '    <div class="share-toast" id="share-toast">✓ Ссылка скопирована в буфер обмена!</div>\n\n' +
 '    <script>\n' +
 '        (function() {\n' +
@@ -758,6 +843,13 @@
 '                    prompt("Скопируйте ссылку:", url);\n' +
 '                }\n' +
 '            });\n' +
+'            var lb = document.getElementById("lightbox-overlay");\n' +
+'            var lbImg = document.getElementById("lightbox-img");\n' +
+'            document.querySelectorAll(".article-body img").forEach(function(img) {\n' +
+'                img.addEventListener("click", function() { lbImg.src = img.src; lb.classList.add("active"); });\n' +
+'            });\n' +
+'            if (lb) lb.addEventListener("click", function() { lb.classList.remove("active"); lbImg.src = ""; });\n' +
+'            document.addEventListener("keydown", function(e) { if (e.key === "Escape" && lb) { lb.classList.remove("active"); } });\n' +
 '            function showToast() {\n' +
 '                var toast = document.getElementById("share-toast");\n' +
 '                toast.classList.add("show");\n' +
@@ -769,6 +861,9 @@
 '</html>';
         }
     };
+
+    // Alias for compatibility
+    ArticleRenderer.parseHtmlToBlocks = ArticleRenderer.htmlToEditorData;
 
     // Export module
     if (typeof module !== 'undefined' && module.exports) {

@@ -15,7 +15,7 @@
     <meta property="og:image" content="app_logo.png">
 
     <!-- Unified Stylesheet -->
-    <link rel="stylesheet" href="css/article.css?v=20261013_01">
+    <link rel="stylesheet" href="css/article.css?v=20261214_01">
 
     <style>
         :root {
@@ -505,7 +505,7 @@
             var html = '';
             filtered.forEach(function(art, pos) {
                 var artUrl = 'articles/' + encodeURIComponent(art.id) + '.html';
-                var isPinned = (art.pinned === true || (!searchVal && pos < 3));
+                var isPinned = (!searchVal && pos < 3);
                 var pinBadge = isPinned ? '<span class="card-pinned-tag">📌 Закреплено</span>' : '';
                 var catBadge = art.category ? '<span style="background:var(--accent-light); color:var(--accent-color); font-size:0.75em; font-weight:700; padding:2px 8px; border-radius:10px;">' + escapeHtml(art.category) + '</span>' : '';
 

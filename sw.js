@@ -1,5 +1,5 @@
 // Service Worker for TV Shop Portal
-const CACHE_NAME = 'tv-shop-cache-v1';
+const CACHE_NAME = 'tv-shop-cache-v2';
 const ASSETS = [
     '/sup.tvshop/',
     '/sup.tvshop/index.html',
@@ -8,6 +8,7 @@ const ASSETS = [
 ];
 
 self.addEventListener('install', event => {
+    self.skipWaiting();
     event.waitUntil(
         caches.open(CACHE_NAME).then(cache => {
             return cache.addAll(ASSETS).catch(err => {
@@ -27,12 +28,21 @@ self.addEventListener('activate', event => {
                     }
                 })
             );
-        })
+        }).then(() => self.clients.claim())
     );
 });
 
 self.addEventListener('fetch', event => {
-    // Try network first, fall back to cache
+    // Always bypass Service Worker for GitHub API, admin studio, and CDN requests
+    if (
+        event.request.method !== 'GET' ||
+        event.request.url.includes('api.github.com') ||
+        event.request.url.includes('admin.html')
+    ) {
+        return;
+    }
+
+    // Network first, fallback to cache
     event.respondWith(
         fetch(event.request)
             .catch(() => {
