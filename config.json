@@ -296,6 +296,35 @@
   ],
   "articles": [
     {
+      "id": "art-1797258306187",
+      "title": "Новая инструкция",
+      "date": "14 декабря 2026",
+      "status": "draft",
+      "category": "Общее",
+      "videoUrl": "",
+      "contentHtml": "<figure class=\"article-image-figure\"><img src=\"img/1797258327679_screenshot_20261214_191454.png\" alt=\"\" loading=\"lazy\" /></figure>",
+      "contentData": {
+        "time": 1797258335316,
+        "blocks": [
+          {
+            "id": "9U4YJdnY5_",
+            "type": "image",
+            "data": {
+              "caption": "",
+              "withBorder": false,
+              "withBackground": false,
+              "stretched": false,
+              "file": {
+                "url": "img/1797258327679_screenshot_20261214_191454.png"
+              }
+            }
+          }
+        ],
+        "version": "2.30.5"
+      },
+      "pinned": true
+    },
+    {
       "id": "inst-byebyedpi",
       "title": "Настройка Ютуб ByeByeDPI",
       "date": "8 октября 2026",
@@ -600,7 +629,7 @@
         "version": "2.29.1"
       },
       "contentData": {
-        "time": 1793561613619,
+        "time": 1797258300709,
         "blocks": [
           {
             "id": "ofeucYObUh",
@@ -1800,7 +1829,7 @@
       },
       "status": "published",
       "category": "",
-      "pinned": true
+      "pinned": false
     },
     {
       "id": "art-1791570514393",
