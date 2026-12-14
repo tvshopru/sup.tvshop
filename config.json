@@ -297,14 +297,14 @@
   "articles": [
     {
       "id": "art-1797258306187",
-      "title": "Новая инструкция",
+      "title": "Смена фона главного экрана",
       "date": "14 декабря 2026",
       "status": "draft",
       "category": "Общее",
       "videoUrl": "",
-      "contentHtml": "<figure class=\"article-image-figure\"><img src=\"img/1797258356951_screenshot_20261214_191454.png\" alt=\"\" loading=\"lazy\" /></figure>",
+      "contentHtml": "<figure class=\"article-image-figure\"><img src=\"img/1797258411990_screenshot_20261214_191454.png\" alt=\"\" loading=\"lazy\" /></figure>",
       "contentData": {
-        "time": 1797258363668,
+        "time": 1797258425124,
         "blocks": [
           {
             "id": "9U4YJdnY5_",
@@ -315,7 +315,7 @@
               "withBackground": false,
               "stretched": false,
               "file": {
-                "url": "img/1797258356951_screenshot_20261214_191454.png"
+                "url": "img/1797258411990_screenshot_20261214_191454.png"
               }
             }
           }
