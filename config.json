@@ -302,9 +302,9 @@
       "status": "draft",
       "category": "Общее",
       "videoUrl": "",
-      "contentHtml": "<figure class=\"article-image-figure\"><img src=\"img/1797258327679_screenshot_20261214_191454.png\" alt=\"\" loading=\"lazy\" /></figure>",
+      "contentHtml": "<figure class=\"article-image-figure\"><img src=\"img/1797258356951_screenshot_20261214_191454.png\" alt=\"\" loading=\"lazy\" /></figure>",
       "contentData": {
-        "time": 1797258335316,
+        "time": 1797258363668,
         "blocks": [
           {
             "id": "9U4YJdnY5_",
@@ -315,7 +315,7 @@
               "withBackground": false,
               "stretched": false,
               "file": {
-                "url": "img/1797258327679_screenshot_20261214_191454.png"
+                "url": "img/1797258356951_screenshot_20261214_191454.png"
               }
             }
           }
@@ -629,7 +629,7 @@
         "version": "2.29.1"
       },
       "contentData": {
-        "time": 1797258300709,
+        "time": 1797258344644,
         "blocks": [
           {
             "id": "ofeucYObUh",
